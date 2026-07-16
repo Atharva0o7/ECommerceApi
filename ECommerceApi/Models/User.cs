@@ -1,4 +1,4 @@
-﻿namespace ECommerceApi.Data
+﻿namespace ECommerceApi.Models
 {
     public class User
     {

@@ -1,6 +1,23 @@
-@ECommerceApi_HostAddress = http://localhost:5163
+@ECommerceApi_HostAddress = https://localhost:7109
+@Token= eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhd0BnbWFpbC5jb20iLCJJZCI6IjQiLCJqdGkiOiJiOWQ3NjRiNi0xNDE3LTQ3OTYtYjM4Ni1lZDExZTRhOTVhMWEiLCJleHAiOjE3ODQ1NTczNjAsImlzcyI6Imh0dHBzOi8vbG9jYWxob3N0OjcxMDkvIiwiYXVkIjoiaHR0cHM6Ly9sb2NhbGhvc3Q6NzEwOS8ifQ.zWcKsb5EoqWbomaWbIIeOXsz8kQawMuj2pmvvWuemLE
 
 GET {{ECommerceApi_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+POST {{ECommerceApi_HostAddress}}/api/ECommerceApi/login/
+Content-Type: application/json
+
+{
+  "Email":"aw@gmail.com",
+  "Password":"7448107843"
+}
+
+###
+GET {{ECommerceApi_HostAddress}}/api/ECommerceApi/profile
+Authorization:Bearer {{Token}}
+
+###
+GET {{ECommerceApi_HostAddress}}/api/ECommerceApi/profile
+Authorization: Bearer {{Token}}
+Accept: application/json

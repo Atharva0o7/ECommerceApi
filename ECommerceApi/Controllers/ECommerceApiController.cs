@@ -1,9 +1,16 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using ECommerceApi.Data;
+﻿using ECommerceApi.Data;
 using ECommerceApi.Dtos;
 using ECommerceApi.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+
 
 namespace ECommerceApi.Controllers
 {
@@ -13,13 +20,16 @@ namespace ECommerceApi.Controllers
     {
         private ApplicationDbContext _context;
         private PasswordHasher<User> _passwordHasher = new PasswordHasher<User>();
+        private readonly IConfiguration _configuration;
 
-        public ECommerceApiController (ApplicationDbContext context)
+        public ECommerceApiController(ApplicationDbContext context, IConfiguration configuration)
         {
             _context = context;
+            _configuration = configuration;
         }
+
         [HttpPost]
-        public ActionResult Register(UserDto userDto)
+        public ActionResult Register(RegisterDto userDto)
         {
             var existingUser = _context.Users.FirstOrDefault(x => x.Email == userDto.Email);
             if (existingUser != null) return BadRequest("email alredy Exists.");
@@ -27,11 +37,12 @@ namespace ECommerceApi.Controllers
             newUser.Email = userDto.Email;
             newUser.Name = userDto.Name;
             newUser.Password = _passwordHasher.HashPassword(newUser, userDto.Password);
-             
+
             _context.Users.Add(newUser);
             _context.SaveChanges();
             return Ok();
         }
+
         [HttpDelete("{id}")]
         public ActionResult deleteUser(int id)
         {
@@ -42,6 +53,56 @@ namespace ECommerceApi.Controllers
             return Ok();
         }
 
+        [HttpPost("login")]
+        public IActionResult Login(LoginDto dto)
+        {
+            var user = _context.Users.FirstOrDefault(x => x.Email == dto.Email);
+
+            if (user == null) return BadRequest("Email Not Found.");
+
+            var result = _passwordHasher.VerifyHashedPassword(user, user.Password, dto.Password);
+
+            if (result == PasswordVerificationResult.Failed) return BadRequest("WrongePassword");
+
+            string token = GenerateJwtToken(user);
+
+            return Ok(new { token });
+        }
+
+        private string GenerateJwtToken(User user)
+        {
+            var claims = new[]
+            {
+                new Claim(JwtRegisteredClaimNames.Sub,user.Email ?? ""),
+                new Claim("Id",user.Id.ToString()),
+                new Claim(JwtRegisteredClaimNames.Jti,System.Guid.NewGuid().ToString())
+            };
+            var keyString = _configuration["JwtConfig:Key"];
+            var issuer = _configuration["JwtConfig:Issuer"];
+            var audience = _configuration["JwtConfig:Audience"];
+            if (string.IsNullOrEmpty(keyString) || string.IsNullOrEmpty(issuer))
+            {
+                throw new System.InvalidOperationException(
+                    "Jwt configuration (JwtConfig:Key and JwtConfig:Issuer) is missing.");
+            }
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(keyString));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var token = new JwtSecurityToken(
+                issuer: issuer,
+                audience: audience,
+                claims: claims,
+                expires: System.DateTime.UtcNow.AddHours(1),
+                signingCredentials: creds
+            );
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+
+        [Authorize]
+        [HttpGet("profile")]
+        public IActionResult Profile()
+        {
+            return Ok("You are authenticated");
+        }
 
     }
 }

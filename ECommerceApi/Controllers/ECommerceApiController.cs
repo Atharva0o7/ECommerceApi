@@ -28,14 +28,14 @@ namespace ECommerceApi.Controllers
             _configuration = configuration;
         }
         [HttpGet]
-        public ActionResult get()
+        public ActionResult Get()
         {
             var users = _context.Users;
             return Ok(users);
         }
 
         [HttpGet("{Id}")]
-        public ActionResult getById(int id)
+        public ActionResult GetById(int id)
         {
             var user = _context.Users.Find(id);
             if (user == null) return BadRequest();
@@ -44,23 +44,24 @@ namespace ECommerceApi.Controllers
 
         [Authorize]
         [HttpGet("profile")]
-        public ActionResult getProfile()
+        public ActionResult GetProfile()
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (userId == null) return Unauthorized();
             var user = _context.Users.Find(int.Parse(userId));
             if (user == null) return NotFound();
-            ProfileDto profileDto = new ProfileDto
+            ProfileUserDto profileDto = new ProfileUserDto
             {
                 Id = user.Id,
                 Email = user.Email,
-                Name = user.Name
+                Name = user.Name,
+                Role = user.Role
             };
             return Ok(profileDto);
         }
         
         [HttpPost]
-        public ActionResult Register(RegisterDto userDto)
+        public ActionResult Register(RegisterUserDto userDto)
         {
             var existingUser = _context.Users.FirstOrDefault(x => x.Email == userDto.Email);
             if (existingUser != null) return BadRequest("email alredy Exists.");
@@ -75,7 +76,7 @@ namespace ECommerceApi.Controllers
         }
 
         [HttpDelete("{id}")]
-        public ActionResult deleteUser(int id)
+        public ActionResult DeleteUser(int id)
         {
             var user = _context.Users.Find(id);
             if (user == null) return BadRequest();
@@ -84,20 +85,24 @@ namespace ECommerceApi.Controllers
             return Ok();
         }
 
-        [HttpPut("{Id}")]
-        public ActionResult put(int id,User user)
+        [HttpPut("{id}")]
+        public ActionResult Put(int id,UpdateUserDto user)
         {
             var _user = _context.Users.Find(id);
-            if (_user == null) return BadRequest();
+            if (_user == null) return NotFound();
             _user.Email = user.Email;
-
-
-            return Ok();
+            _user.Name = user.Name;
+            if (!string.IsNullOrWhiteSpace(user.Password))
+            {
+                _user.Password = _passwordHasher.HashPassword(_user, user.Password);
+            }
+            _user.Role = user.Role;
+            _context.SaveChanges();
+            return Ok(_user);
         }
 
-
         [HttpPost("login")]
-        public IActionResult Login(LoginDto dto)
+        public IActionResult Login(LoginUserDto dto)
         {
             var user = _context.Users.FirstOrDefault(x => x.Email == dto.Email);
 
@@ -136,6 +141,7 @@ namespace ECommerceApi.Controllers
                 new Claim(ClaimTypes.NameIdentifier,user.Id.ToString()),
                 new Claim(ClaimTypes.Name,user.Name),
                 new Claim(ClaimTypes.Email,user.Email??""),
+                new Claim(ClaimTypes.Role,user.Role.ToString()),
                 new Claim(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString())
             };
             var keyString = _configuration["JwtConfig:Key"];

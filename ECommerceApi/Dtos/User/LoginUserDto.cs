@@ -1,9 +1,8 @@
-﻿namespace ECommerceApi.Dtos
+﻿namespace ECommerceApi.Dtos.User
 {
-    public class RegisterUserDto
+    public class LoginUserDto
     {
         public string Email { get; set; } = "";
-        public string Name { get; set; } = "";
         public string Password { get; set; } = "";
     }
 }

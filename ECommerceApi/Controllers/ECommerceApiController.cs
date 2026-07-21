@@ -1,5 +1,5 @@
 ﻿using ECommerceApi.Data;
-using ECommerceApi.Dtos;
+using ECommerceApi.Dtos.User;
 using ECommerceApi.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;

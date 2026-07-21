@@ -27,7 +27,38 @@ namespace ECommerceApi.Controllers
             _context = context;
             _configuration = configuration;
         }
+        [HttpGet]
+        public ActionResult get()
+        {
+            var users = _context.Users;
+            return Ok(users);
+        }
 
+        [HttpGet("{Id}")]
+        public ActionResult getById(int id)
+        {
+            var user = _context.Users.Find(id);
+            if (user == null) return BadRequest();
+            return Ok(user);
+        }
+
+        [Authorize]
+        [HttpGet("profile")]
+        public ActionResult getProfile()
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (userId == null) return Unauthorized();
+            var user = _context.Users.Find(int.Parse(userId));
+            if (user == null) return NotFound();
+            ProfileDto profileDto = new ProfileDto
+            {
+                Id = user.Id,
+                Email = user.Email,
+                Name = user.Name
+            };
+            return Ok(profileDto);
+        }
+        
         [HttpPost]
         public ActionResult Register(RegisterDto userDto)
         {
@@ -53,6 +84,18 @@ namespace ECommerceApi.Controllers
             return Ok();
         }
 
+        [HttpPut("{Id}")]
+        public ActionResult put(int id,User user)
+        {
+            var _user = _context.Users.Find(id);
+            if (_user == null) return BadRequest();
+            _user.Email = user.Email;
+
+
+            return Ok();
+        }
+
+
         [HttpPost("login")]
         public IActionResult Login(LoginDto dto)
         {
@@ -69,13 +112,31 @@ namespace ECommerceApi.Controllers
             return Ok(new { token });
         }
 
+        
+        
+        
+        
+        
+        
+
+
+
+
+        //////////////////////////////JwtGenerator/////////////////////////////////////
         private string GenerateJwtToken(User user)
         {
+            //var claims = new[]  //old working but not storing id
+            //{
+            //    new Claim(JwtRegisteredClaimNames.Sub,user.Email ?? ""),
+            //    new Claim("Id",user.Id.ToString()),
+            //    new Claim(JwtRegisteredClaimNames.Jti,System.Guid.NewGuid().ToString())
+            //};
             var claims = new[]
             {
-                new Claim(JwtRegisteredClaimNames.Sub,user.Email ?? ""),
-                new Claim("Id",user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.Jti,System.Guid.NewGuid().ToString())
+                new Claim(ClaimTypes.NameIdentifier,user.Id.ToString()),
+                new Claim(ClaimTypes.Name,user.Name),
+                new Claim(ClaimTypes.Email,user.Email??""),
+                new Claim(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString())
             };
             var keyString = _configuration["JwtConfig:Key"];
             var issuer = _configuration["JwtConfig:Issuer"];
@@ -95,13 +156,8 @@ namespace ECommerceApi.Controllers
                 signingCredentials: creds
             );
             return new JwtSecurityTokenHandler().WriteToken(token);
-        }
-
-        [Authorize]
-        [HttpGet("profile")]
-        public IActionResult Profile()
-        {
-            return Ok("You are authenticated");
+        
+        
         }
 
     }

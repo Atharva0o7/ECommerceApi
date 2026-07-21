@@ -1,10 +1,26 @@
 @ECommerceApi_HostAddress = https://localhost:7109
-@Token= eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhd0BnbWFpbC5jb20iLCJJZCI6IjQiLCJqdGkiOiJiOWQ3NjRiNi0xNDE3LTQ3OTYtYjM4Ni1lZDExZTRhOTVhMWEiLCJleHAiOjE3ODQ1NTczNjAsImlzcyI6Imh0dHBzOi8vbG9jYWxob3N0OjcxMDkvIiwiYXVkIjoiaHR0cHM6Ly9sb2NhbGhvc3Q6NzEwOS8ifQ.zWcKsb5EoqWbomaWbIIeOXsz8kQawMuj2pmvvWuemLE
+@Token= eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjQiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiQXRoYXJ2YSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImF3QGdtYWlsLmNvbSIsImp0aSI6IjI0ZDEwZDE3LWQ4MTUtNDE3Yi04M2M4LTQ2NjFkMTkxZmY2YSIsImV4cCI6MTc4NDYyMjMzOCwiaXNzIjoiaHR0cHM6Ly9sb2NhbGhvc3Q6NzEwOS8iLCJhdWQiOiJodHRwczovL2xvY2FsaG9zdDo3MTA5LyJ9.WwEJUKrjiPkWWT2ltIrbw4u5WQH29tNRUFzYry-_d2I
 
-GET {{ECommerceApi_HostAddress}}/weatherforecast/
-Accept: application/json
+###GetAll
+GET {{ECommerceApi_HostAddress}}/api/ECommerceApi
+Accept:Application/json
 
-###
+###GetById
+GET {{ECommerceApi_HostAddress}}/api/ECommerceApi/4
+Authorization:Bearer {{Token}}
+Accept:Application/Json
+
+###Register
+POST {{ECommerceApi_HostAddress}}/api/ECommerceApi/
+Content-Type: application/json
+
+{
+  "Email":"aw3@gmail.com",
+  "Name":"Atharva3",
+  "Password":"7448107843"
+}
+
+###Login
 POST {{ECommerceApi_HostAddress}}/api/ECommerceApi/login/
 Content-Type: application/json
 
@@ -13,11 +29,32 @@ Content-Type: application/json
   "Password":"7448107843"
 }
 
-###
+###GetProfileByToken
 GET {{ECommerceApi_HostAddress}}/api/ECommerceApi/profile
 Authorization:Bearer {{Token}}
+Accept:Application/Json
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ###
 GET {{ECommerceApi_HostAddress}}/api/ECommerceApi/profile
 Authorization: Bearer {{Token}}
 Accept: application/json
+

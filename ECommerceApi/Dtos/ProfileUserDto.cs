@@ -1,9 +1,12 @@
-﻿namespace ECommerceApi.Dtos
+﻿using ECommerceApi.Models;
+
+namespace ECommerceApi.Dtos
 {
-    public class ProfileDto
+    public class ProfileUserDto
     {
         public int Id { get; set; }
         public string Name { get; set; } = "";
         public string Email { get; set; } = "";
+        public UserRole Role { get; set; }
     }
 }
